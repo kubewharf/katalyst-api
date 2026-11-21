@@ -670,6 +670,7 @@ spec:
                               - priority.pod
                               - sale_mode.pod
                               - mem.total.numa.container
+                              - native.qos.pod
                               type: string
                             minItems: 1
                             type: array
