@@ -2702,6 +2702,36 @@ func (in *MemoryPressureEvictionConfig) DeepCopyInto(out *MemoryPressureEviction
 		*out = new(int)
 		**out = **in
 	}
+	if in.NumaSafeAvailableEvictionGateEnabled != nil {
+		in, out := &in.NumaSafeAvailableEvictionGateEnabled, &out.NumaSafeAvailableEvictionGateEnabled
+		*out = new(bool)
+		**out = **in
+	}
+	if in.NumaSafeAvailableScaleFactor != nil {
+		in, out := &in.NumaSafeAvailableScaleFactor, &out.NumaSafeAvailableScaleFactor
+		*out = new(float64)
+		**out = **in
+	}
+	if in.NumaSafeReclaimableFactor != nil {
+		in, out := &in.NumaSafeReclaimableFactor, &out.NumaSafeReclaimableFactor
+		*out = new(float64)
+		**out = **in
+	}
+	if in.NumaSafeAvailableConsecutiveTimes != nil {
+		in, out := &in.NumaSafeAvailableConsecutiveTimes, &out.NumaSafeAvailableConsecutiveTimes
+		*out = new(int)
+		**out = **in
+	}
+	if in.NumaSafeAvailableFastSamplePeriod != nil {
+		in, out := &in.NumaSafeAvailableFastSamplePeriod, &out.NumaSafeAvailableFastSamplePeriod
+		*out = new(v1.Duration)
+		**out = **in
+	}
+	if in.NumaSafeAvailableNormalSamplePeriod != nil {
+		in, out := &in.NumaSafeAvailableNormalSamplePeriod, &out.NumaSafeAvailableNormalSamplePeriod
+		*out = new(v1.Duration)
+		**out = **in
+	}
 	if in.SystemKswapdRateThreshold != nil {
 		in, out := &in.SystemKswapdRateThreshold, &out.SystemKswapdRateThreshold
 		*out = new(int)

@@ -691,6 +691,39 @@ spec:
                               extremely tight
                             minimum: 0
                             type: integer
+                          numaSafeAvailableConsecutiveTimes:
+                            description: |-
+                              NumaSafeAvailableConsecutiveTimes overrides the local pressure count threshold
+                              for reclaimed eviction when the NUMA domain gate is enabled.
+                            minimum: 1
+                            type: integer
+                          numaSafeAvailableEvictionGateEnabled:
+                            description: |-
+                              NumaSafeAvailableEvictionGateEnabled requires insufficient NUMA domain available memory
+                              before regular low-watermark eviction. It does not gate emergency eviction.
+                            type: boolean
+                          numaSafeAvailableFastSamplePeriod:
+                            description: NumaSafeAvailableFastSamplePeriod is the
+                              node metadata sampling period while any NUMA is under
+                              pressure.
+                            type: string
+                          numaSafeAvailableNormalSamplePeriod:
+                            description: NumaSafeAvailableNormalSamplePeriod is the
+                              node metadata sampling period in steady state.
+                            type: string
+                          numaSafeAvailableScaleFactor:
+                            description: |-
+                              NumaSafeAvailableScaleFactor is the legacy node-wide watermark multiplier.
+                              Deprecated: use NumaSafeReclaimableFactor for the NUMA domain gate.
+                            minimum: 1
+                            type: number
+                          numaSafeReclaimableFactor:
+                            description: |-
+                              NumaSafeReclaimableFactor is the fraction of reclaimable pages credited as
+                              NUMA domain available memory. Free pages are always counted in full.
+                            maximum: 1
+                            minimum: 0
+                            type: number
                           numaVictimMinimumUtilizationThreshold:
                             description: |-
                               NumaVictimMinimumUtilizationThreshold is the victim's minimum memory usage on a NUMA node, if a pod
