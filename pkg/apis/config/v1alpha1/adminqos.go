@@ -1474,6 +1474,19 @@ type FineGrainedResourceConfig struct {
 	// CPUWeightConfig has cpu weight related configurations
 	// +optional
 	CPUWeightConfig *CPUWeightConfig `json:"cpuWeightConfig,omitempty"`
+	// CNIConfig contains CNI resource reporting configuration.
+	// +optional
+	CNIConfig *CNIConfig `json:"cniConfig,omitempty"`
+}
+
+// CNIConfig contains CNI resource reporting configuration.
+type CNIConfig struct {
+	// ReservedUnderlayIPs is the number of underlay IPv6 addresses reserved as a buffer
+	// to accommodate additional pods in case of pod oversubscription.
+	// These addresses are excluded from the reported underlay IPv6 capacity.
+	// +kubebuilder:validation:Minimum=0
+	// +optional
+	ReservedUnderlayIPs *int64 `json:"reservedUnderlayIPs,omitempty"`
 }
 
 // CPUWeightConfig defines the configuration for dynamic CPU weight adjustment

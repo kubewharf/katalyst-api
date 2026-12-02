@@ -944,6 +944,18 @@ spec:
                     description: FineGrainedResourceConfig is a configuration for
                       more fine-grained resource control
                     properties:
+                      cniConfig:
+                        description: CNIConfig contains CNI resource reporting configuration.
+                        properties:
+                          reservedUnderlayIPs:
+                            description: |-
+                              ReservedUnderlayIPs is the number of underlay IPv6 addresses reserved as a buffer
+                              to accommodate additional pods in case of pod oversubscription.
+                              These addresses are excluded from the reported underlay IPv6 capacity.
+                            format: int64
+                            minimum: 0
+                            type: integer
+                        type: object
                       cpuBurstConfig:
                         description: CPUBurstConfig has cpu burst related configurations
                         properties:
