@@ -553,6 +553,83 @@ func TestFragMemConfigVMCompactionProactiveness(t *testing.T) {
 	})
 }
 
+func TestCNIConfigReservedUnderlayIPs(t *testing.T) {
+	t.Parallel()
+
+	t.Run("optional omission", func(t *testing.T) {
+		t.Parallel()
+
+		var config FineGrainedResourceConfig
+		require.NoError(t, json.Unmarshal([]byte(`{}`), &config))
+		require.Nil(t, config.CNIConfig)
+		require.Nil(t, config.DeepCopy().CNIConfig)
+
+		require.NoError(t, json.Unmarshal([]byte(`{"cniConfig":{}}`), &config))
+		require.NotNil(t, config.CNIConfig)
+		require.Nil(t, config.CNIConfig.ReservedUnderlayIPs)
+		require.Nil(t, config.DeepCopy().CNIConfig.ReservedUnderlayIPs)
+		data, err := json.Marshal(&config)
+		require.NoError(t, err)
+		require.JSONEq(t, `{"cniConfig":{}}`, string(data))
+	})
+
+	for _, value := range []int64{0, 10, 20} {
+		value := value
+		t.Run(fmt.Sprintf("round trip and deep copy %d", value), func(t *testing.T) {
+			t.Parallel()
+
+			in := &FineGrainedResourceConfig{
+				CNIConfig: &CNIConfig{ReservedUnderlayIPs: &value},
+			}
+			data, err := json.Marshal(in)
+			require.NoError(t, err)
+			require.JSONEq(t, fmt.Sprintf(`{"cniConfig":{"reservedUnderlayIPs":%d}}`, value), string(data))
+			var out FineGrainedResourceConfig
+			require.NoError(t, json.Unmarshal(data, &out))
+			require.Equal(t, in, &out)
+
+			copied := in.DeepCopy()
+			require.NotSame(t, in.CNIConfig, copied.CNIConfig)
+			require.NotSame(t, in.CNIConfig.ReservedUnderlayIPs, copied.CNIConfig.ReservedUnderlayIPs)
+			*copied.CNIConfig.ReservedUnderlayIPs = 30
+			require.Equal(t, value, *in.CNIConfig.ReservedUnderlayIPs)
+		})
+	}
+
+	t.Run("CRD schema minimum without a default", func(t *testing.T) {
+		t.Parallel()
+
+		data, err := os.ReadFile("../../../../config/crd/bases/config.katalyst.kubewharf.io_adminqosconfigurations.yaml")
+		require.NoError(t, err)
+		var crd struct {
+			Spec struct {
+				Versions []struct {
+					Schema struct {
+						OpenAPIV3Schema adminQoSSchema `json:"openAPIV3Schema"`
+					} `json:"schema"`
+				} `json:"versions"`
+			} `json:"spec"`
+		}
+		require.NoError(t, yaml.Unmarshal(data, &crd))
+		require.NotEmpty(t, crd.Spec.Versions)
+		for _, version := range crd.Spec.Versions {
+			schema := version.Schema.OpenAPIV3Schema
+			for _, name := range []string{"spec", "config", "fineGrainedResourceConfig"} {
+				schema = adminQoSSchemaProperty(t, schema, name)
+			}
+			require.NotContains(t, schema.Required, "cniConfig")
+			cni := adminQoSSchemaProperty(t, schema, "cniConfig")
+			field := adminQoSSchemaProperty(t, cni, "reservedUnderlayIPs")
+			require.Equal(t, "integer", field.Type)
+			require.NotNil(t, field.Minimum)
+			require.Equal(t, float64(0), *field.Minimum)
+			require.False(t, field.ExclusiveMinimum)
+			require.Nil(t, field.Default)
+			require.NotContains(t, cni.Required, "reservedUnderlayIPs")
+		}
+	})
+}
+
 type adminQoSSchema struct {
 	Properties       map[string]adminQoSSchema `json:"properties"`
 	Type             string                    `json:"type"`
