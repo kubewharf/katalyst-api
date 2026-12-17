@@ -25,6 +25,7 @@ const (
 	QoSLevelSharedCores    QoSLevel = "shared_cores"
 	QoSLevelDedicatedCores QoSLevel = "dedicated_cores"
 	QoSLevelSystemCores    QoSLevel = "system_cores"
+	QoSLevelElasticCores   QoSLevel = "elastic_cores"
 )
 
 // const variables for pod annotations about qos level
@@ -35,6 +36,7 @@ const (
 	PodAnnotationQoSLevelSharedCores    = string(QoSLevelSharedCores)
 	PodAnnotationQoSLevelDedicatedCores = string(QoSLevelDedicatedCores)
 	PodAnnotationQoSLevelSystemCores    = string(QoSLevelSystemCores)
+	PodAnnotationQoSLevelElasticCores   = string(QoSLevelElasticCores)
 )
 
 // const variables for pod annotations about qos level enhancement in memory
