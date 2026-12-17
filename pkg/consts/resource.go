@@ -16,10 +16,12 @@ package consts
 
 import v1 "k8s.io/api/core/v1"
 
-// const variables for resource names of reclaimed resource
+// const variables for resource names of reclaimed/elastic resource
 const (
 	ReclaimedResourceMilliCPU v1.ResourceName = "resource.katalyst.kubewharf.io/reclaimed_millicpu"
 	ReclaimedResourceMemory   v1.ResourceName = "resource.katalyst.kubewharf.io/reclaimed_memory"
+	ElasticResourceMilliCPU   v1.ResourceName = "resource.katalyst.kubewharf.io/elastic_millicpu"
+	ElasticResourceMemory     v1.ResourceName = "resource.katalyst.kubewharf.io/elastic_memory"
 )
 
 // const variables for resource names of guaranteed resource
