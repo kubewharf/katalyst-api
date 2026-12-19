@@ -659,6 +659,22 @@ type NumaMemCompactConfig struct {
 	// edge-triggered: a NUMA node is compacted once right after its business pods leave.
 	// +optional
 	EnableNumaMemCompact *bool `json:"enableNumaMemCompact,omitempty"`
+	// EnableNumaMemCompactDropCache attempts to sync and drop host caches once per host idle
+	// period. Both the active Pod list and complete QRM NUMA memory state must confirm that
+	// no online business (shared_cores/dedicated_cores) pods remain on the host.
+	// The first confirmed idle observation also triggers an attempt. Further attempts require
+	// observing online pods and then confirming the host is idle again. Periodic NUMA
+	// compaction does not repeat cache dropping, and failed attempts are not retried in the
+	// same idle period. When unset, the agent uses its configured default, which is false
+	// unless changed by its startup flag.
+	// +optional
+	EnableNumaMemCompactDropCache *bool `json:"enableNumaMemCompactDropCache,omitempty"`
+	// NumaMemCompactDropCacheValue selects the vm.drop_caches value for each host idle-transition
+	// attempt: 1 for page cache, 2 for reclaimable slab, or 3 for both. When unset, the agent
+	// uses its configured default, which is 3 unless changed by its startup flag.
+	// +kubebuilder:validation:Enum=1;2;3
+	// +optional
+	NumaMemCompactDropCacheValue *int64 `json:"numaMemCompactDropCacheValue,omitempty"`
 	// EnablePeriodicNumaMemCompact enables readiness-based repeated compaction while a NUMA node
 	// stays idle. When false, each NUMA node is compacted only once per idle period. When unset, the
 	// agent uses its configured default, which is true unless changed by its startup flag.
