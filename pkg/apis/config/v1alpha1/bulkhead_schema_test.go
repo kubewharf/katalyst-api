@@ -109,7 +109,7 @@ type jsonSchema struct {
 	Properties             map[string]jsonSchema `json:"properties"`
 	AdditionalProperties   *jsonSchema           `json:"additionalProperties"`
 	AnyOf                  []jsonSchema          `json:"anyOf"`
-	Enum                   []string              `json:"enum"`
+	Enum                   []json.RawMessage     `json:"enum"`
 	Items                  *jsonSchema           `json:"items"`
 	MinItems               *int                  `json:"minItems"`
 	MinLength              *int                  `json:"minLength"`
@@ -226,7 +226,11 @@ func assertEnumSchema(t *testing.T, schema jsonSchema, want []string, name strin
 		t.Fatalf("%s enum = %#v, want exactly %#v", name, schema.Enum, want)
 	}
 	got := map[string]bool{}
-	for _, value := range schema.Enum {
+	for _, raw := range schema.Enum {
+		var value string
+		if err := json.Unmarshal(raw, &value); err != nil {
+			t.Fatalf("%s enum value %s is not a string: %v", name, raw, err)
+		}
 		got[value] = true
 	}
 	for _, value := range want {

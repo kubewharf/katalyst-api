@@ -197,7 +197,7 @@ func TestMemoryGuardConfigCriticalWatermarkSource(t *testing.T) {
 		criticalWatermarkSource := adminQoSSchemaProperty(t, schema, "criticalWatermarkSource")
 
 		require.Equal(t, "string", criticalWatermarkSource.Type)
-		require.Equal(t, []string{"low", "high"}, criticalWatermarkSource.Enum)
+		assertEnumSchema(t, jsonSchema{Enum: criticalWatermarkSource.Enum}, []string{"low", "high"}, "criticalWatermarkSource")
 	})
 }
 
@@ -486,7 +486,7 @@ func TestFragMemConfigTHPDefragPolicy(t *testing.T) {
 		}
 		policy := adminQoSSchemaProperty(t, schema, "thpDefragPolicy")
 		require.Equal(t, "string", policy.Type)
-		require.Equal(t, []string{"always", "defer", "defer+madvise", "madvise", "never"}, policy.Enum)
+		assertEnumSchema(t, jsonSchema{Enum: policy.Enum}, []string{"always", "defer", "defer+madvise", "madvise", "never"}, "thpDefragPolicy")
 		// API-server defaulting must not override the agent's startup flag.
 		require.Nil(t, policy.Default)
 		require.NotContains(t, schema.Required, "thpDefragPolicy")
@@ -633,7 +633,7 @@ func TestCNIConfigReservedUnderlayIPs(t *testing.T) {
 type adminQoSSchema struct {
 	Properties       map[string]adminQoSSchema `json:"properties"`
 	Type             string                    `json:"type"`
-	Enum             []string                  `json:"enum"`
+	Enum             []json.RawMessage         `json:"enum"`
 	Minimum          *float64                  `json:"minimum"`
 	Maximum          *float64                  `json:"maximum"`
 	ExclusiveMinimum bool                      `json:"exclusiveMinimum"`
