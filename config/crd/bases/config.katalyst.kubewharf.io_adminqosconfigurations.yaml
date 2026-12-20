@@ -778,6 +778,24 @@ spec:
                               unhealthy
                             type: string
                         type: object
+                      nodePerformanceEvictionConfig:
+                        description: NodePerformanceEvictionConfig controls isolation
+                          and eviction for sustained CPU downclocking.
+                        properties:
+                          cpuFrequencyRatio:
+                            description: CPUFrequencyRatio is the runtime/base frequency
+                              ratio below which a busy socket is degraded. Defaults
+                              to 0.8.
+                            exclusiveMaximum: true
+                            exclusiveMinimum: true
+                            maximum: 1
+                            minimum: 0
+                            type: number
+                          enable:
+                            description: Enable turns on node isolation and eviction.
+                              Defaults to false.
+                            type: boolean
+                        type: object
                       reclaimedResourcesEvictionConfig:
                         description: ReclaimedResourcesEvictionConfig is the config
                           for reclaimed resources' eviction
