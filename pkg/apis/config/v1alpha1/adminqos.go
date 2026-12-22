@@ -1069,6 +1069,59 @@ type MemoryPressureEvictionConfig struct {
 	// +optional
 	EnableSystemLevelEviction *bool `json:"enableSystemLevelEviction,omitempty"`
 
+	// SystemEvictionPolicy is a boolean expression that selects the detectors
+	// required for system-level actionEviction, for example
+	// "workload-mem-psi && system-kswapd-steal" or "(workload-mem-psi && system-kswapd-steal) || system-kswapd-steal".
+	// Supported sources are workload-mem-psi (second-stage pressure duration),
+	// system-watermark, system-kswapd-steal, kubelet-allocatable-memory and
+	// host-memory-psi (opt-in Full signal for sustained host stalls and low MemFree).
+	// Supported operators are &&, || and parentheses; && binds tighter than ||.
+	// Sources without reliable samples or signals (including disabled or
+	// unsupported sources) evaluate to false and never satisfy an && branch.
+	// Reliable PSI roots remain usable when another root fails.
+	// "disabled" is a reserved operand that is always false and turns escalation off.
+	// When omitted, the startup policy is used, defaulting to workload-mem-psi.
+	// This policy controls full eviction only; SystemReclaimedEvictionPolicy
+	// separately controls reclaimed eviction. Use "disabled" in AQC YAML to turn
+	// off this policy; at runtime an empty or invalid expression disables only
+	// this policy.
+	// +optional
+	// +kubebuilder:validation:MinLength=1
+	// +kubebuilder:validation:MaxLength=512
+	// +kubebuilder:validation:Pattern=`^(disabled|\(|\)|&&|\|\||workload-mem-psi|system-watermark|system-kswapd-steal|kubelet-allocatable-memory|host-memory-psi|\s)+$`
+	SystemEvictionPolicy *string `json:"systemEvictionPolicy,omitempty"`
+
+	// SystemReclaimedEvictionPolicy is a boolean expression controlling
+	// system-level reclaimed eviction. Supported sources are workload-mem-psi
+	// (first-stage pressure duration), system-watermark, system-kswapd-steal
+	// and kubelet-allocatable-memory (the same thresholds as full eviction).
+	// Supported operators are &&, || and parentheses; && binds tighter than ||.
+	// "disabled" is always false. Sources without reliable samples or signals
+	// evaluate to false; reliable PSI roots remain usable when another root fails.
+	// When omitted, the startup policy is used, defaulting to
+	// "workload-mem-psi || system-watermark". Use "disabled" in AQC YAML to turn
+	// off this policy; at runtime an empty or invalid expression disables only
+	// this policy, not SystemEvictionPolicy.
+	// +optional
+	// +kubebuilder:validation:MinLength=1
+	// +kubebuilder:validation:MaxLength=512
+	// +kubebuilder:validation:Pattern=`^(disabled|\(|\)|&&|\|\||workload-mem-psi|system-watermark|system-kswapd-steal|kubelet-allocatable-memory|\s)+$`
+	SystemReclaimedEvictionPolicy *string `json:"systemReclaimedEvictionPolicy,omitempty"`
+
+	// SystemKubeletMemoryReserveOverride overrides the target systemReserved.memory budget
+	// used by kubelet-allocatable-memory, without changing actual cgroup limits.
+	// Nil follows kubelet systemReserved.memory; zero means no system reservation.
+	// +optional
+	SystemKubeletMemoryReserveOverride *resource.Quantity `json:"systemKubeletMemoryReserveOverride,omitempty"`
+
+	// SystemKubeletMemoryHardThresholdOverride overrides evictionHard["memory.available"].
+	// Nil follows kubelet. Positive quantities or percentages use kubelet parsing;
+	// literal 0% and 100% are ignored, while absolute zero is invalid.
+	// +optional
+	// +kubebuilder:validation:MinLength=1
+	// +kubebuilder:validation:MaxLength=64
+	SystemKubeletMemoryHardThresholdOverride *string `json:"systemKubeletMemoryHardThresholdOverride,omitempty"`
+
 	// NumaVictimMinimumUtilizationThreshold is the victim's minimum memory usage on a NUMA node, if a pod
 	// uses less memory on a NUMA node than this threshold,it won't be evicted by this NUMA's memory pressure.
 	// +optional
@@ -1102,6 +1155,32 @@ type MemoryPressureEvictionConfig struct {
 	// +kubebuilder:validation:Minimum=0
 	// +optional
 	SystemKswapdRateExceedDurationThreshold *int `json:"systemKswapdRateExceedDurationThreshold,omitempty"`
+
+	// SystemWatermarkReclaimedReclaimableFactor weights inactive file and reclaimable
+	// slab memory for the reclaimed system-watermark signal. Nil follows startup configuration.
+	// The factor is within [0,1] and independent of the full factor.
+	// Zero uses free memory only; it does not disable the source.
+	// +optional
+	// +kubebuilder:validation:Minimum=0
+	// +kubebuilder:validation:Maximum=1
+	SystemWatermarkReclaimedReclaimableFactor *float64 `json:"systemWatermarkReclaimedReclaimableFactor,omitempty"`
+
+	// SystemWatermarkFullReclaimableFactor weights inactive file and reclaimable
+	// slab memory for the full system-watermark signal. Nil follows startup configuration.
+	// The factor is within [0,1] and independent of the reclaimed factor.
+	// Zero uses free memory only; it does not disable the source.
+	// +optional
+	// +kubebuilder:validation:Minimum=0
+	// +kubebuilder:validation:Maximum=1
+	SystemWatermarkFullReclaimableFactor *float64 `json:"systemWatermarkFullReclaimableFactor,omitempty"`
+
+	// EnableSystemKubeletMemoryTrend applies bounded trend compensation to the Full kubelet Pod-domain signal. Defaults to false.
+	// +optional
+	EnableSystemKubeletMemoryTrend *bool `json:"enableSystemKubeletMemoryTrend,omitempty"`
+
+	// EnableSystemWatermarkTrend applies bounded trend compensation to the Full system-watermark signal. Defaults to false.
+	// +optional
+	EnableSystemWatermarkTrend *bool `json:"enableSystemWatermarkTrend,omitempty"`
 
 	// SystemFreeMemoryThresholdMinimum is the system free memory threshold minimum.
 	// +optional

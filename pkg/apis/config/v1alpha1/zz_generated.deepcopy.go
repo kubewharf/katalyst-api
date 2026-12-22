@@ -2682,6 +2682,26 @@ func (in *MemoryPressureEvictionConfig) DeepCopyInto(out *MemoryPressureEviction
 		*out = new(bool)
 		**out = **in
 	}
+	if in.SystemEvictionPolicy != nil {
+		in, out := &in.SystemEvictionPolicy, &out.SystemEvictionPolicy
+		*out = new(string)
+		**out = **in
+	}
+	if in.SystemReclaimedEvictionPolicy != nil {
+		in, out := &in.SystemReclaimedEvictionPolicy, &out.SystemReclaimedEvictionPolicy
+		*out = new(string)
+		**out = **in
+	}
+	if in.SystemKubeletMemoryReserveOverride != nil {
+		in, out := &in.SystemKubeletMemoryReserveOverride, &out.SystemKubeletMemoryReserveOverride
+		x := (*in).DeepCopy()
+		*out = &x
+	}
+	if in.SystemKubeletMemoryHardThresholdOverride != nil {
+		in, out := &in.SystemKubeletMemoryHardThresholdOverride, &out.SystemKubeletMemoryHardThresholdOverride
+		*out = new(string)
+		**out = **in
+	}
 	if in.NumaVictimMinimumUtilizationThreshold != nil {
 		in, out := &in.NumaVictimMinimumUtilizationThreshold, &out.NumaVictimMinimumUtilizationThreshold
 		*out = new(float64)
@@ -2710,6 +2730,26 @@ func (in *MemoryPressureEvictionConfig) DeepCopyInto(out *MemoryPressureEviction
 	if in.SystemKswapdRateExceedDurationThreshold != nil {
 		in, out := &in.SystemKswapdRateExceedDurationThreshold, &out.SystemKswapdRateExceedDurationThreshold
 		*out = new(int)
+		**out = **in
+	}
+	if in.SystemWatermarkReclaimedReclaimableFactor != nil {
+		in, out := &in.SystemWatermarkReclaimedReclaimableFactor, &out.SystemWatermarkReclaimedReclaimableFactor
+		*out = new(float64)
+		**out = **in
+	}
+	if in.EnableSystemKubeletMemoryTrend != nil {
+		in, out := &in.EnableSystemKubeletMemoryTrend, &out.EnableSystemKubeletMemoryTrend
+		*out = new(bool)
+		**out = **in
+	}
+	if in.EnableSystemWatermarkTrend != nil {
+		in, out := &in.EnableSystemWatermarkTrend, &out.EnableSystemWatermarkTrend
+		*out = new(bool)
+		**out = **in
+	}
+	if in.SystemWatermarkFullReclaimableFactor != nil {
+		in, out := &in.SystemWatermarkFullReclaimableFactor, &out.SystemWatermarkFullReclaimableFactor
+		*out = new(float64)
 		**out = **in
 	}
 	if in.SystemFreeMemoryThresholdMinimum != nil {
