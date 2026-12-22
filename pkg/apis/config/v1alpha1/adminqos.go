@@ -734,6 +734,10 @@ type EvictionConfig struct {
 	// +optional
 	RootfsPressureEvictionConfig *RootfsPressureEvictionConfig `json:"rootfsPressureEvictionConfig,omitempty"`
 
+	// HostPathOveruseEvictionConfig configures eviction for excessive per-pod hostPath log usage.
+	// +optional
+	HostPathOveruseEvictionConfig *HostPathOveruseEvictionConfig `json:"hostPathOveruseEvictionConfig,omitempty"`
+
 	// ReclaimedResourcesEvictionConfig is the config for reclaimed resources' eviction
 	// +optional
 	ReclaimedResourcesEvictionConfig *ReclaimedResourcesEvictionConfig `json:"reclaimedResourcesEvictionConfig,omitempty"`
@@ -745,6 +749,20 @@ type EvictionConfig struct {
 	// BEMemorySuppressionEvictionConfig configures eviction caused by reclaimed cgroup memory limits.
 	// +optional
 	BEMemorySuppressionEvictionConfig *BEMemorySuppressionEvictionConfig `json:"beMemorySuppressionEvictionConfig,omitempty"`
+}
+
+type HostPathOveruseEvictionConfig struct {
+	// Enable enables eviction for pods exceeding the hostPath log threshold.
+	// +optional
+	Enable *bool `json:"enable,omitempty"`
+
+	// Threshold is the positive aggregate disk usage limit for a pod's private hostPath log directories, e.g. 100Gi.
+	// +optional
+	Threshold *resource.Quantity `json:"threshold,omitempty"`
+
+	// ScanInterval is the minimum wait between the end of a scan round and the next full scan, e.g. 5m.
+	// +optional
+	ScanInterval *metav1.Duration `json:"scanInterval,omitempty"`
 }
 
 type BEMemorySuppressionEvictionConfig struct {

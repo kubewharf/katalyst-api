@@ -597,6 +597,29 @@ spec:
                         items:
                           type: string
                         type: array
+                      hostPathOveruseEvictionConfig:
+                        description: HostPathOveruseEvictionConfig configures eviction
+                          for excessive per-pod hostPath log usage.
+                        properties:
+                          enable:
+                            description: Enable enables eviction for pods exceeding
+                              the hostPath log threshold.
+                            type: boolean
+                          scanInterval:
+                            description: ScanInterval is the minimum wait between
+                              the end of a scan round and the next full scan, e.g.
+                              5m.
+                            type: string
+                          threshold:
+                            anyOf:
+                            - type: integer
+                            - type: string
+                            description: Threshold is the positive aggregate disk
+                              usage limit for a pod's private hostPath log directories,
+                              e.g. 100Gi.
+                            pattern: ^(\+|-)?(([0-9]+(\.[0-9]*)?)|(\.[0-9]+))(([KMGTPE]i)|[numkMGTPE]|([eE](\+|-)?(([0-9]+(\.[0-9]*)?)|(\.[0-9]+))))?$
+                            x-kubernetes-int-or-string: true
+                        type: object
                       memoryPressureEvictionConfig:
                         description: MemoryPressureEvictionConfig is the config for
                           memory pressure eviction
