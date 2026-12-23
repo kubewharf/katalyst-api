@@ -622,9 +622,19 @@ spec:
                               below ReclaimedMemoryUsageRatioThreshold. When omitted, the safe-zone gate is
                               not enforced and the previous eviction behavior is preserved.
                             type: boolean
+                          enableSystemKubeletMemoryTrend:
+                            description: EnableSystemKubeletMemoryTrend applies bounded
+                              trend compensation to the Full kubelet Pod-domain signal.
+                              Defaults to false.
+                            type: boolean
                           enableSystemLevelEviction:
                             description: EnableSystemLevelEviction is whether to enable
                               system-level eviction
+                            type: boolean
+                          enableSystemWatermarkTrend:
+                            description: EnableSystemWatermarkTrend applies bounded
+                              trend compensation to the Full system-watermark signal.
+                              Defaults to false.
                             type: boolean
                           evictNonReclaimedAnnotationSelector:
                             description: EvictNonReclaimedAnnotationSelector is a
@@ -670,6 +680,7 @@ spec:
                               - priority.pod
                               - sale_mode.pod
                               - mem.total.numa.container
+                              - native.qos.pod
                               type: string
                             minItems: 1
                             type: array
@@ -719,6 +730,28 @@ spec:
                               for the rate of rss
                             minimum: 0
                             type: number
+                          systemEvictionPolicy:
+                            description: |-
+                              SystemEvictionPolicy is a boolean expression that selects the detectors
+                              required for system-level actionEviction, for example
+                              "workload-mem-psi && system-kswapd-steal" or "(workload-mem-psi && system-kswapd-steal) || system-kswapd-steal".
+                              Supported sources are workload-mem-psi (second-stage pressure duration),
+                              system-watermark, system-kswapd-steal, kubelet-allocatable-memory and
+                              host-memory-psi (opt-in Full signal for sustained host stalls and low MemFree).
+                              Supported operators are &&, || and parentheses; && binds tighter than ||.
+                              Sources without reliable samples or signals (including disabled or
+                              unsupported sources) evaluate to false and never satisfy an && branch.
+                              Reliable PSI roots remain usable when another root fails.
+                              "disabled" is a reserved operand that is always false and turns escalation off.
+                              When omitted, the startup policy is used, defaulting to workload-mem-psi.
+                              This policy controls full eviction only; SystemReclaimedEvictionPolicy
+                              separately controls reclaimed eviction. Use "disabled" in AQC YAML to turn
+                              off this policy; at runtime an empty or invalid expression disables only
+                              this policy.
+                            maxLength: 512
+                            minLength: 1
+                            pattern: ^(disabled|\(|\)|&&|\|\||workload-mem-psi|system-watermark|system-kswapd-steal|kubelet-allocatable-memory|host-memory-psi|\s)+$
+                            type: string
                           systemEvictionRankingMetrics:
                             description: |-
                               SystemEvictionRankingMetrics is the metrics used to rank pods for eviction
@@ -757,6 +790,59 @@ spec:
                               kswapd reclaiming rate
                             minimum: 0
                             type: integer
+                          systemKubeletMemoryHardThresholdOverride:
+                            description: |-
+                              SystemKubeletMemoryHardThresholdOverride overrides evictionHard["memory.available"].
+                              Nil follows kubelet. Positive quantities or percentages use kubelet parsing;
+                              literal 0% and 100% are ignored, while absolute zero is invalid.
+                            maxLength: 64
+                            minLength: 1
+                            type: string
+                          systemKubeletMemoryReserveOverride:
+                            anyOf:
+                            - type: integer
+                            - type: string
+                            description: |-
+                              SystemKubeletMemoryReserveOverride overrides the target systemReserved.memory budget
+                              used by kubelet-allocatable-memory, without changing actual cgroup limits.
+                              Nil follows kubelet systemReserved.memory; zero means no system reservation.
+                            pattern: ^(\+|-)?(([0-9]+(\.[0-9]*)?)|(\.[0-9]+))(([KMGTPE]i)|[numkMGTPE]|([eE](\+|-)?(([0-9]+(\.[0-9]*)?)|(\.[0-9]+))))?$
+                            x-kubernetes-int-or-string: true
+                          systemReclaimedEvictionPolicy:
+                            description: |-
+                              SystemReclaimedEvictionPolicy is a boolean expression controlling
+                              system-level reclaimed eviction. Supported sources are workload-mem-psi
+                              (first-stage pressure duration), system-watermark, system-kswapd-steal
+                              and kubelet-allocatable-memory (the same thresholds as full eviction).
+                              Supported operators are &&, || and parentheses; && binds tighter than ||.
+                              "disabled" is always false. Sources without reliable samples or signals
+                              evaluate to false; reliable PSI roots remain usable when another root fails.
+                              When omitted, the startup policy is used, defaulting to
+                              "workload-mem-psi || system-watermark". Use "disabled" in AQC YAML to turn
+                              off this policy; at runtime an empty or invalid expression disables only
+                              this policy, not SystemEvictionPolicy.
+                            maxLength: 512
+                            minLength: 1
+                            pattern: ^(disabled|\(|\)|&&|\|\||workload-mem-psi|system-watermark|system-kswapd-steal|kubelet-allocatable-memory|\s)+$
+                            type: string
+                          systemWatermarkFullReclaimableFactor:
+                            description: |-
+                              SystemWatermarkFullReclaimableFactor weights inactive file and reclaimable
+                              slab memory for the full system-watermark signal. Nil follows startup configuration.
+                              The factor is within [0,1] and independent of the reclaimed factor.
+                              Zero uses free memory only; it does not disable the source.
+                            maximum: 1
+                            minimum: 0
+                            type: number
+                          systemWatermarkReclaimedReclaimableFactor:
+                            description: |-
+                              SystemWatermarkReclaimedReclaimableFactor weights inactive file and reclaimable
+                              slab memory for the reclaimed system-watermark signal. Nil follows startup configuration.
+                              The factor is within [0,1] and independent of the full factor.
+                              Zero uses free memory only; it does not disable the source.
+                            maximum: 1
+                            minimum: 0
+                            type: number
                         type: object
                       networkEvictionConfig:
                         description: NetworkEvictionConfig is the config for network
