@@ -761,6 +761,24 @@ type EvictionConfig struct {
 	// BEMemorySuppressionEvictionConfig configures eviction caused by reclaimed cgroup memory limits.
 	// +optional
 	BEMemorySuppressionEvictionConfig *BEMemorySuppressionEvictionConfig `json:"beMemorySuppressionEvictionConfig,omitempty"`
+
+	// NodePerformanceEvictionConfig controls isolation and eviction for sustained CPU downclocking.
+	// +optional
+	NodePerformanceEvictionConfig *NodePerformanceEvictionConfig `json:"nodePerformanceEvictionConfig,omitempty"`
+}
+
+type NodePerformanceEvictionConfig struct {
+	// Enable turns on node isolation and eviction. Defaults to false.
+	// +optional
+	Enable *bool `json:"enable,omitempty"`
+
+	// CPUFrequencyRatio is the runtime/base frequency ratio below which a busy socket is degraded. Defaults to 0.8.
+	// +kubebuilder:validation:Minimum=0
+	// +kubebuilder:validation:ExclusiveMinimum=true
+	// +kubebuilder:validation:Maximum=1
+	// +kubebuilder:validation:ExclusiveMaximum=true
+	// +optional
+	CPUFrequencyRatio *float64 `json:"cpuFrequencyRatio,omitempty"`
 }
 
 type BEMemorySuppressionEvictionConfig struct {
