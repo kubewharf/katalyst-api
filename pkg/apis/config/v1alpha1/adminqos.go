@@ -1107,6 +1107,38 @@ type MemoryPressureEvictionConfig struct {
 	// +optional
 	NumaFreeConstraintFastEvictionWaitCycle *int `json:"numaFreeConstraintFastEvictionWaitCycle,omitempty"`
 
+	// NumaSafeAvailableEvictionGateEnabled requires insufficient NUMA domain available memory
+	// before regular low-watermark eviction. It does not gate emergency eviction.
+	// +optional
+	NumaSafeAvailableEvictionGateEnabled *bool `json:"numaSafeAvailableEvictionGateEnabled,omitempty"`
+
+	// NumaSafeAvailableScaleFactor is the legacy node-wide watermark multiplier.
+	// Deprecated: use NumaSafeReclaimableFactor for the NUMA domain gate.
+	// +kubebuilder:validation:Minimum=1
+	// +optional
+	NumaSafeAvailableScaleFactor *float64 `json:"numaSafeAvailableScaleFactor,omitempty"`
+
+	// NumaSafeReclaimableFactor is the fraction of reclaimable pages credited as
+	// NUMA domain available memory. Free pages are always counted in full.
+	// +kubebuilder:validation:Minimum=0
+	// +kubebuilder:validation:Maximum=1
+	// +optional
+	NumaSafeReclaimableFactor *float64 `json:"numaSafeReclaimableFactor,omitempty"`
+
+	// NumaSafeAvailableConsecutiveTimes overrides the local pressure count threshold
+	// for reclaimed eviction when the NUMA domain gate is enabled.
+	// +kubebuilder:validation:Minimum=1
+	// +optional
+	NumaSafeAvailableConsecutiveTimes *int `json:"numaSafeAvailableConsecutiveTimes,omitempty"`
+
+	// NumaSafeAvailableFastSamplePeriod is the node metadata sampling period while any NUMA is under pressure.
+	// +optional
+	NumaSafeAvailableFastSamplePeriod *metav1.Duration `json:"numaSafeAvailableFastSamplePeriod,omitempty"`
+
+	// NumaSafeAvailableNormalSamplePeriod is the node metadata sampling period in steady state.
+	// +optional
+	NumaSafeAvailableNormalSamplePeriod *metav1.Duration `json:"numaSafeAvailableNormalSamplePeriod,omitempty"`
+
 	// NumaFreeBelowWatermarkTimesThreshold is the threshold for the rate of
 	// kswapd reclaiming rate
 	// +kubebuilder:validation:Minimum=0
