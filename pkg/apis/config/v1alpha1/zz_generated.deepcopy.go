@@ -2926,6 +2926,16 @@ func (in *NumaMemCompactConfig) DeepCopyInto(out *NumaMemCompactConfig) {
 		*out = new(bool)
 		**out = **in
 	}
+	if in.EnableNumaMemCompactDropCache != nil {
+		in, out := &in.EnableNumaMemCompactDropCache, &out.EnableNumaMemCompactDropCache
+		*out = new(bool)
+		**out = **in
+	}
+	if in.NumaMemCompactDropCacheValue != nil {
+		in, out := &in.NumaMemCompactDropCacheValue, &out.NumaMemCompactDropCacheValue
+		*out = new(int64)
+		**out = **in
+	}
 	if in.EnablePeriodicNumaMemCompact != nil {
 		in, out := &in.EnablePeriodicNumaMemCompact, &out.EnablePeriodicNumaMemCompact
 		*out = new(bool)
