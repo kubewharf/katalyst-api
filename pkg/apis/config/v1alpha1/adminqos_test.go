@@ -21,6 +21,7 @@ import (
 	"fmt"
 	"os"
 	"testing"
+	"time"
 
 	"github.com/stretchr/testify/require"
 	"k8s.io/apimachinery/pkg/util/intstr"
@@ -647,4 +648,35 @@ func adminQoSSchemaProperty(t *testing.T, schema adminQoSSchema, name string) ad
 	property, ok := schema.Properties[name]
 	require.Truef(t, ok, "schema property %q not found", name)
 	return property
+}
+
+func TestHostPathOveruseEvictionConfig(t *testing.T) {
+	t.Parallel()
+
+	var cfg EvictionConfig
+	require.NoError(t, json.Unmarshal([]byte(`{}`), &cfg))
+	require.Nil(t, cfg.DeepCopy().HostPathOveruseEvictionConfig)
+
+	require.NoError(t, json.Unmarshal([]byte(`{"hostPathOveruseEvictionConfig":{}}`), &cfg))
+	require.Equal(t, &HostPathOveruseEvictionConfig{}, cfg.HostPathOveruseEvictionConfig)
+
+	const raw = `{"dryRun":null,"hostPathOveruseEvictionConfig":{"enable":false,"threshold":"100Gi","scanInterval":"1m30s"}}`
+	require.NoError(t, json.Unmarshal([]byte(raw), &cfg))
+	source := cfg.HostPathOveruseEvictionConfig
+	require.NotNil(t, source.Enable)
+	require.False(t, *source.Enable)
+	require.Equal(t, int64(100<<30), source.Threshold.Value())
+	require.Equal(t, 90*time.Second, source.ScanInterval.Duration)
+
+	copied := cfg.DeepCopy().HostPathOveruseEvictionConfig
+	*copied.Enable = true
+	copied.Threshold.Set(1)
+	copied.ScanInterval.Duration = time.Second
+	data, err := json.Marshal(&cfg)
+	require.NoError(t, err)
+	require.JSONEq(t, raw, string(data))
+
+	for _, invalid := range []string{`{"threshold":"10%"}`, `{"scanInterval":"soon"}`} {
+		require.Error(t, json.Unmarshal([]byte(invalid), &HostPathOveruseEvictionConfig{}))
+	}
 }

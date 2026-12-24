@@ -597,6 +597,30 @@ spec:
                         items:
                           type: string
                         type: array
+                      hostPathOveruseEvictionConfig:
+                        description: |-
+                          HostPathOveruseEvictionConfig configures eviction based on disk usage of the entire
+                          <psm>/<podName> directory under the hostPath log root.
+                        properties:
+                          enable:
+                            description: Enable allows eviction when the same pod
+                              exceeds the threshold in two consecutive scans.
+                            type: boolean
+                          scanInterval:
+                            description: ScanInterval is the minimum wait between
+                              the end of a scan round and the next full scan, e.g.
+                              5m.
+                            type: string
+                          threshold:
+                            anyOf:
+                            - type: integer
+                            - type: string
+                            description: |-
+                              Threshold is the positive disk usage limit for the entire <psm>/<podName> directory, e.g. 100Gi.
+                              Usage covers all subdirectories and files, including sidecar logs and non-log files.
+                            pattern: ^(\+|-)?(([0-9]+(\.[0-9]*)?)|(\.[0-9]+))(([KMGTPE]i)|[numkMGTPE]|([eE](\+|-)?(([0-9]+(\.[0-9]*)?)|(\.[0-9]+))))?$
+                            x-kubernetes-int-or-string: true
+                        type: object
                       memoryPressureEvictionConfig:
                         description: MemoryPressureEvictionConfig is the config for
                           memory pressure eviction
