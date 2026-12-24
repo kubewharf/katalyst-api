@@ -734,7 +734,8 @@ type EvictionConfig struct {
 	// +optional
 	RootfsPressureEvictionConfig *RootfsPressureEvictionConfig `json:"rootfsPressureEvictionConfig,omitempty"`
 
-	// HostPathOveruseEvictionConfig configures eviction for excessive per-pod hostPath log usage.
+	// HostPathOveruseEvictionConfig configures eviction based on disk usage of the entire
+	// <psm>/<podName> directory under the hostPath log root.
 	// +optional
 	HostPathOveruseEvictionConfig *HostPathOveruseEvictionConfig `json:"hostPathOveruseEvictionConfig,omitempty"`
 
@@ -752,11 +753,12 @@ type EvictionConfig struct {
 }
 
 type HostPathOveruseEvictionConfig struct {
-	// Enable enables eviction for pods exceeding the hostPath log threshold.
+	// Enable allows eviction when the same pod exceeds the threshold in two consecutive scans.
 	// +optional
 	Enable *bool `json:"enable,omitempty"`
 
-	// Threshold is the positive aggregate disk usage limit for a pod's private hostPath log directories, e.g. 100Gi.
+	// Threshold is the positive disk usage limit for the entire <psm>/<podName> directory, e.g. 100Gi.
+	// Usage covers all subdirectories and files, including sidecar logs and non-log files.
 	// +optional
 	Threshold *resource.Quantity `json:"threshold,omitempty"`
 
