@@ -288,6 +288,99 @@ type MemoryAdvisorConfig struct {
 	// affected by memory bursting caused by low priority workload.
 	// +optional
 	MemoryGuardConfig *MemoryGuardConfig `json:"memoryGuardConfig,omitempty"`
+
+	// CgroupMemoryLimitConfig configures cgroup v2 memory.max / memory.high limits for
+	// standalone workload cgroup roots (e.g. /workloads) managed outside kubepods.
+	// Only supported on cgroup v2 (memory.high is a cgroup v2-only interface).
+	// +optional
+	CgroupMemoryLimitConfig *CgroupMemoryLimitConfig `json:"cgroupMemoryLimitConfig,omitempty"`
+}
+
+// CgroupMemoryLimitDisableBehavior defines how a cgroup's kernel limits are
+// handled when the corresponding limit rule is disabled.
+type CgroupMemoryLimitDisableBehavior string
+
+const (
+	// CgroupMemoryLimitDisableKeep leaves existing kernel cgroup values untouched when disabled.
+	CgroupMemoryLimitDisableKeep CgroupMemoryLimitDisableBehavior = "keep"
+	// CgroupMemoryLimitDisableReset resets memory.high and memory.max to "max" (-1) when disabled (cgroup v2 only).
+	CgroupMemoryLimitDisableReset CgroupMemoryLimitDisableBehavior = "reset"
+)
+
+// CgroupMemoryLimitConfig configures memory limits for standalone cgroup v2 roots.
+type CgroupMemoryLimitConfig struct {
+	// Enable controls whether the plugin actively reconciles configured entries.
+	// +optional
+	Enable *bool `json:"enable,omitempty"`
+
+	// Entries defines per-cgroup memory limit policies. Duplicate or overlapping
+	// paths are rejected.
+	// +optional
+	Entries []CgroupMemoryLimitEntry `json:"entries,omitempty"`
+}
+
+// CgroupMemoryLimitEntry defines memory.max and memory.high policy for one cgroup v2 root.
+type CgroupMemoryLimitEntry struct {
+	// CgroupPath is the relative cgroup v2 path under /sys/fs/cgroup (e.g. "/workloads").
+	// Must be clean, non-empty, non-root ("/"), and not conflict with /kubepods or reclaimed roots.
+	CgroupPath string `json:"cgroupPath"`
+
+	// Enable overrides the top-level Enable switch for this entry.
+	// +optional
+	Enable *bool `json:"enable,omitempty"`
+
+	// DisableBehavior defines what to do when Enable is false (default: "keep").
+	// +kubebuilder:validation:Enum=keep;reset
+	// +optional
+	DisableBehavior *CgroupMemoryLimitDisableBehavior `json:"disableBehavior,omitempty"`
+
+	// ReservedMemory reserves at least this amount of node normal memory outside this cgroup:
+	// candidate = NormalMemoryCapacity - ReservedMemory.
+	// +optional
+	ReservedMemory *resource.Quantity `json:"reservedMemory,omitempty"`
+
+	// ReservedMemoryRatio reserves at least this fraction of NormalMemoryCapacity outside this cgroup:
+	// candidate = NormalMemoryCapacity * (1 - ReservedMemoryRatio).
+	// +kubebuilder:validation:Minimum=0
+	// +kubebuilder:validation:Maximum=1
+	// +optional
+	ReservedMemoryRatio *float64 `json:"reservedMemoryRatio,omitempty"`
+
+	// MemoryMax sets an explicit upper bound on memory.max.
+	// +optional
+	MemoryMax *resource.Quantity `json:"memoryMax,omitempty"`
+
+	// MemoryMaxRatio sets an upper bound as a fraction of NormalMemoryCapacity.
+	// +kubebuilder:validation:Minimum=0
+	// +kubebuilder:validation:Maximum=1
+	// +optional
+	MemoryMaxRatio *float64 `json:"memoryMaxRatio,omitempty"`
+
+	// MemoryHighMargin sets memory.high = memory.max - MemoryHighMargin.
+	// When both MemoryHighMargin and MemoryHighRatio are set, takes the lower (safer) value.
+	// Only supported on cgroup v2.
+	// +optional
+	MemoryHighMargin *resource.Quantity `json:"memoryHighMargin,omitempty"`
+
+	// MemoryHighRatio sets memory.high = memory.max * MemoryHighRatio (e.g. 0.97).
+	// Only supported on cgroup v2.
+	// +kubebuilder:validation:Minimum=0
+	// +kubebuilder:validation:Maximum=1
+	// +optional
+	MemoryHighRatio *float64 `json:"memoryHighRatio,omitempty"`
+
+	// MinMemoryMax is the hard floor below which memory.max will never be reduced.
+	// +optional
+	MinMemoryMax *resource.Quantity `json:"minMemoryMax,omitempty"`
+
+	// WorkingSetMargin prevents shrinking memory.max below (workingSet + margin),
+	// avoiding synchronous kernel OOM when tightening limits dynamically.
+	// +optional
+	WorkingSetMargin *resource.Quantity `json:"workingSetMargin,omitempty"`
+
+	// MaxShrinkBytesPerCycle rate-limits downward adjustments of memory.max per reconcile cycle.
+	// +optional
+	MaxShrinkBytesPerCycle *resource.Quantity `json:"maxShrinkBytesPerCycle,omitempty"`
 }
 
 type CriticalWatermarkSource string

@@ -171,6 +171,118 @@ spec:
                         type: object
                       memoryAdvisorConfig:
                         properties:
+                          cgroupMemoryLimitConfig:
+                            description: |-
+                              CgroupMemoryLimitConfig configures cgroup v2 memory.max / memory.high limits for
+                              standalone workload cgroup roots (e.g. /workloads) managed outside kubepods.
+                              Only supported on cgroup v2 (memory.high is a cgroup v2-only interface).
+                            properties:
+                              enable:
+                                description: Enable controls whether the plugin actively
+                                  reconciles configured entries.
+                                type: boolean
+                              entries:
+                                description: |-
+                                  Entries defines per-cgroup memory limit policies. Duplicate or overlapping
+                                  paths are rejected.
+                                items:
+                                  description: CgroupMemoryLimitEntry defines memory.max
+                                    and memory.high policy for one cgroup v2 root.
+                                  properties:
+                                    cgroupPath:
+                                      description: |-
+                                        CgroupPath is the relative cgroup v2 path under /sys/fs/cgroup (e.g. "/workloads").
+                                        Must be clean, non-empty, non-root ("/"), and not conflict with /kubepods or reclaimed roots.
+                                      type: string
+                                    disableBehavior:
+                                      description: 'DisableBehavior defines what to
+                                        do when Enable is false (default: "keep").'
+                                      enum:
+                                      - keep
+                                      - reset
+                                      type: string
+                                    enable:
+                                      description: Enable overrides the top-level
+                                        Enable switch for this entry.
+                                      type: boolean
+                                    maxShrinkBytesPerCycle:
+                                      anyOf:
+                                      - type: integer
+                                      - type: string
+                                      description: MaxShrinkBytesPerCycle rate-limits
+                                        downward adjustments of memory.max per reconcile
+                                        cycle.
+                                      pattern: ^(\+|-)?(([0-9]+(\.[0-9]*)?)|(\.[0-9]+))(([KMGTPE]i)|[numkMGTPE]|([eE](\+|-)?(([0-9]+(\.[0-9]*)?)|(\.[0-9]+))))?$
+                                      x-kubernetes-int-or-string: true
+                                    memoryHighMargin:
+                                      anyOf:
+                                      - type: integer
+                                      - type: string
+                                      description: |-
+                                        MemoryHighMargin sets memory.high = memory.max - MemoryHighMargin.
+                                        When both MemoryHighMargin and MemoryHighRatio are set, takes the lower (safer) value.
+                                        Only supported on cgroup v2.
+                                      pattern: ^(\+|-)?(([0-9]+(\.[0-9]*)?)|(\.[0-9]+))(([KMGTPE]i)|[numkMGTPE]|([eE](\+|-)?(([0-9]+(\.[0-9]*)?)|(\.[0-9]+))))?$
+                                      x-kubernetes-int-or-string: true
+                                    memoryHighRatio:
+                                      description: |-
+                                        MemoryHighRatio sets memory.high = memory.max * MemoryHighRatio (e.g. 0.97).
+                                        Only supported on cgroup v2.
+                                      maximum: 1
+                                      minimum: 0
+                                      type: number
+                                    memoryMax:
+                                      anyOf:
+                                      - type: integer
+                                      - type: string
+                                      description: MemoryMax sets an explicit upper
+                                        bound on memory.max.
+                                      pattern: ^(\+|-)?(([0-9]+(\.[0-9]*)?)|(\.[0-9]+))(([KMGTPE]i)|[numkMGTPE]|([eE](\+|-)?(([0-9]+(\.[0-9]*)?)|(\.[0-9]+))))?$
+                                      x-kubernetes-int-or-string: true
+                                    memoryMaxRatio:
+                                      description: MemoryMaxRatio sets an upper bound
+                                        as a fraction of NormalMemoryCapacity.
+                                      maximum: 1
+                                      minimum: 0
+                                      type: number
+                                    minMemoryMax:
+                                      anyOf:
+                                      - type: integer
+                                      - type: string
+                                      description: MinMemoryMax is the hard floor
+                                        below which memory.max will never be reduced.
+                                      pattern: ^(\+|-)?(([0-9]+(\.[0-9]*)?)|(\.[0-9]+))(([KMGTPE]i)|[numkMGTPE]|([eE](\+|-)?(([0-9]+(\.[0-9]*)?)|(\.[0-9]+))))?$
+                                      x-kubernetes-int-or-string: true
+                                    reservedMemory:
+                                      anyOf:
+                                      - type: integer
+                                      - type: string
+                                      description: |-
+                                        ReservedMemory reserves at least this amount of node normal memory outside this cgroup:
+                                        candidate = NormalMemoryCapacity - ReservedMemory.
+                                      pattern: ^(\+|-)?(([0-9]+(\.[0-9]*)?)|(\.[0-9]+))(([KMGTPE]i)|[numkMGTPE]|([eE](\+|-)?(([0-9]+(\.[0-9]*)?)|(\.[0-9]+))))?$
+                                      x-kubernetes-int-or-string: true
+                                    reservedMemoryRatio:
+                                      description: |-
+                                        ReservedMemoryRatio reserves at least this fraction of NormalMemoryCapacity outside this cgroup:
+                                        candidate = NormalMemoryCapacity * (1 - ReservedMemoryRatio).
+                                      maximum: 1
+                                      minimum: 0
+                                      type: number
+                                    workingSetMargin:
+                                      anyOf:
+                                      - type: integer
+                                      - type: string
+                                      description: |-
+                                        WorkingSetMargin prevents shrinking memory.max below (workingSet + margin),
+                                        avoiding synchronous kernel OOM when tightening limits dynamically.
+                                      pattern: ^(\+|-)?(([0-9]+(\.[0-9]*)?)|(\.[0-9]+))(([KMGTPE]i)|[numkMGTPE]|([eE](\+|-)?(([0-9]+(\.[0-9]*)?)|(\.[0-9]+))))?$
+                                      x-kubernetes-int-or-string: true
+                                  required:
+                                  - cgroupPath
+                                  type: object
+                                type: array
+                            type: object
                           memoryGuardConfig:
                             description: |-
                               MemoryGuardConfig is a config for memory guard plugin, which is used to avoid high priority workload from being
